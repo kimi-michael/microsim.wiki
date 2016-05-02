@@ -1,4 +1,5 @@
-# Welcome to the microsim wiki!
+Welcome to the microsim wiki!
+
 A “micro sim” is a hi-level general purpose simulator that allows rapid performance modeling.
 
 # Introduction
@@ -37,13 +38,13 @@ CAM with N elements of type T will usually have the following interface:
 
    Write the data into `CAM_DATA_ARRAY[index]`. When there is an incoming event time=t0 on lookup port handle_lookup function will be called. It will search the `CAM_DATA_ARRAY` for a given data and construct the hit vector signal. Then it will schedule an event on `hit_index_vector` port (with the constructed hit vector as a state) for time t0 + tlookup. When tlookup is the time takes to CAM to perform a lookup that affects system’s performance.
 
-todo add image
+![CAM example](https://github.com/kimi-michael/microsim/blob/master/docs/pics/cam-example.png)
 
 # uSim structure:
 
 uSim consist of the following parts:
 
-todo add image
+![uSim structure](https://github.com/kimi-michael/microsim/blob/master/docs/pics/structure.png)
 
 1. An arbitrary simulated model. 
 
@@ -53,7 +54,7 @@ todo add image
 
   EQ stores all events that aren’t dispatched yet, sorted by dispatch time. Event with the smallest time value will be located at the top of the queue. EQ is further internally divided into time frames (frames). A frame is holding all events scheduled for the same simulation time. There are two event pools in each frame ‘now’, ‘later’.  Fetched events from a frame are always pulled from the ‘now’ queue. When ‘now’ queue is empty, we swap ‘now’ and ‘later’ queues and continue to drain ‘now’ queue. When both queues are empty the frame is released and the next frame become active. At this point simulator’s time is (implicitly) advanced (from tj to tj+1). Events may arrive in arbitrary order, they are inserted into appropriate frames into ‘now’ or ‘later’ queues according to event’s type. Using ‘now’ and ‘later’ queues developer can implement “non-blocking-assignment” (<=) behavior or postpone the evaluation of some output port until all inputs are valid (has arrived).
 
-   todo add image
+   ![event queue](https://github.com/kimi-michael/microsim/blob/master/docs/pics/event-queue.png)
 
    The event queue is implemented using skip-list, which is a probabilistic data structure implemented by multi-level linked list. Skip list shows good performance as event queue data structure in simulators, cause fetch of topmost element is done at O(1) complexity. While search, insertion and deletion of an event has O(log(n)) complexity. When n is the number of elements in the list.
 
@@ -117,7 +118,7 @@ top = buildDesign()
 
 uSim GUI:
 
-todo add image
+![gui with ring oscillator](https://github.com/kimi-michael/microsim/blob/master/docs/pics/ring-osc-gui.png)
 
 In uSim’s GUI a picture of ring oscillator appear on the right side, each output port (o) of an inverter connected to input port (i) of next one. We set the simulation to run 20 ticks. 
 
@@ -159,7 +160,8 @@ Info: [main] found in [<module 'ring_osc' from '/nfs/iil/proj/mpg/mkimyaga_wa/pr
 /top/not2                     , type Not                 ,  2 ports,  0 sub units,  0 connectors  delay  1
 /top/not3                     , type Not                 ,  2 ports,  0 sub units,  0 connectors  delay  1
 ##################################################################################################################
-## Starting simulation ##################################################################################################################
+## Starting simulation 
+##################################################################################################################
 Info: resolve 0 time
   Unit - top
    Not - not1
@@ -188,7 +190,7 @@ Translation engine is commonly used element in the developed some micro-arch. It
 1. `Lookup(address)` – return translated address if there is one in a cache. Otherwise it will generate a MISS to be fetched from the memory. If there is already one outstanding MISS for the same address this request will be blocked and nothing will be sent. 
 2. `Update(lookup_address, translated_address, idx)` - When the outstanding request returns its translated address will be cashed. Then all waiting transactions for same address will be unblock by generating HIT for each of them. Following diagram present the translation engine module.
 
-todo add image
+![gui with translation eng](https://github.com/kimi-michael/microsim/blob/master/docs/pics/translation-engine-gui.png)
 
 A simple test that sends lookup request on a cold cache and expects a miss presented below:
 
